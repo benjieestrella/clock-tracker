@@ -7,6 +7,7 @@ function App() {
   const [clockInTime, setClockInTime] = useState(null);
   const [expectedOutTime, setExpectedOutTime] = useState(null);
   const [remainingTime, setRemainingTime] = useState("");
+  const [isOvertime, setIsOvertime] = useState(false);
 
   // Live Clock
   useEffect(() => {
@@ -16,6 +17,8 @@ function App() {
 
     return () => clearInterval(timer);
   }, []);
+
+  
 
   // Remaining Work Time
   useEffect(() => {
@@ -27,10 +30,31 @@ function App() {
       const diff =
         expectedOutTime.getTime() - now.getTime();
 
-      if (diff <= 0) {
-        setRemainingTime("Time to clock out! 🎉");
+     if (diff <= 0) {
+        setIsOvertime(true);
+
+        const overtime = Math.abs(diff);
+
+        const hours = Math.floor(
+          overtime / (1000 * 60 * 60)
+        );
+
+        const minutes = Math.floor(
+          (overtime % (1000 * 60 * 60)) /
+            (1000 * 60)
+        );
+
+        const seconds = Math.floor(
+          (overtime % (1000 * 60)) / 1000
+        );
+
+        setRemainingTime(
+          `Overtime ${hours}h ${minutes}m ${seconds}s`
+        );
+
         return;
       }
+      setIsOvertime(false);
 
       const hours = Math.floor(
         diff / (1000 * 60 * 60)
@@ -57,8 +81,8 @@ function App() {
     const now = new Date();
 
     const outTime = new Date(now);
-    outTime.setHours(outTime.getHours() + 9);
-
+    //outTime.setHours(outTime.getHours() + 9);
+    outTime.setSeconds(outTime.getSeconds() + 15); //test
     setClockInTime(now);
     setExpectedOutTime(outTime);
   };
@@ -110,13 +134,21 @@ function App() {
             </div>
           </div>
 
-          <div className="remaining-card">
+          <div className={`remaining-card ${isOvertime ? "overtime" : ""}`}>
             <div className="remaining-label">
               Remaining Work Time
             </div>
 
             <div className="remaining-time">
-              ⏳ {remainingTime}
+              {isOvertime ? (
+                <>
+                  🎉 Time to clock out!
+                  <br />
+                  🔴 {remainingTime}
+                </>
+              ) : (
+                <>⏳ {remainingTime}</>
+              )}
             </div>
           </div>
         </>
